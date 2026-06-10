@@ -1,0 +1,619 @@
+html
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>temporalhorizon.org</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;overflow-x:hidden}
+.root{background:#000;color:#00ff41;font-family:'Share Tech Mono',monospace;width:100%;min-height:100vh;padding:0;position:relative;overflow:hidden}
+.scanlines{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.06) 2px,rgba(0,0,0,0.06) 4px)}
+.glitch-bar{position:fixed;left:0;width:100%;height:2px;background:rgba(0,255,65,0.12);pointer-events:none;animation:sweep 5s linear infinite;z-index:2}
+@keyframes sweep{0%{top:-4px;opacity:0}5%{opacity:1}95%{opacity:1}100%{top:100%;opacity:0}}
+@keyframes blink{50%{opacity:0}}
+@keyframes flicker{0%,19%,21%,23%,25%,54%,56%,100%{opacity:1}20%,24%,55%{opacity:.88}}
+.page{position:relative;z-index:3;width:100%;max-width:860px;margin:0 auto;padding:2rem 1.5rem;animation:flicker 7s infinite;display:none}
+.page.active{display:block}
+.page-header{text-align:center;margin-bottom:1.5rem}
+.page-title{font-size:10px;color:#005c17;line-height:1.4;letter-spacing:1px}
+.page-sub{font-size:9px;letter-spacing:5px;color:#003810;margin-top:4px}
+.gw{position:relative;display:inline-block}
+.gw::before,.gw::after{content:attr(data-text);position:absolute;top:0;left:0;width:100%;overflow:hidden;font-size:inherit;color:inherit}
+.gw::before{left:2px;text-shadow:-1px 0 #ff003c;animation:g1 3.5s infinite;clip-path:polygon(0 0,100% 0,100% 40%,0 40%)}
+.gw::after{left:-2px;text-shadow:1px 0 #00f7ff;animation:g2 2.8s infinite;clip-path:polygon(0 60%,100% 60%,100% 100%,0 100%)}
+@keyframes g1{0%,90%,100%{opacity:0;transform:translate(0)}91%{opacity:1;transform:translate(-3px,1px)}93%{transform:translate(3px,-1px)}96%{transform:translate(0);opacity:0}}
+@keyframes g2{0%,85%,100%{opacity:0;transform:translate(0)}86%{opacity:1;transform:translate(3px,-2px)}89%{transform:translate(-3px,1px)}92%{transform:translate(0);opacity:0}}
+.status-bar{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#005c17;border-bottom:1px solid #003810;padding-bottom:8px;margin-bottom:1.5rem;flex-wrap:wrap;gap:6px}
+.sdot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#00ff41;margin-right:5px;animation:blink 2s ease-in-out infinite}
+.sdot.red{background:#ff0000}
+.panel{border:1px solid #00ff41;padding:1.5rem;position:relative;margin-bottom:1.5rem}
+.panel::before{content:attr(data-label);position:absolute;top:-10px;left:20px;background:#000;padding:0 8px;font-size:10px;color:#005c17;letter-spacing:2px}
+.panel-pulse{animation:ppulse 5s infinite}
+@keyframes ppulse{0%,89%,100%{box-shadow:none}90%{box-shadow:-2px 0 0 #ff003c,2px 0 0 #00f7ff}94%{box-shadow:2px 0 0 #ff003c,-2px 0 0 #00f7ff}98%{box-shadow:none}}
+.panel-dim{border-color:#003810}.panel-dim::before{color:#002a00}
+.panel-red{border-color:#330000}.panel-red::before{color:#550000}
+.btn{display:inline-block;border:1px solid #005c17;color:#005c17;padding:5px 16px;font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:2px;cursor:pointer;background:transparent;transition:all .2s}
+.btn:hover{border-color:#00ff41;color:#00ff41}
+.btn-back{margin-bottom:1.2rem}
+.btn-danger{border-color:#330000;color:#330000}
+.btn-danger:hover{border-color:#ff0000;color:#ff0000}
+.divider{border:none;border-top:1px solid #003810;margin:1.2rem 0}
+.redacted{background:#00ff41;color:#00ff41;border-radius:2px;padding:0 4px;cursor:pointer;transition:background .3s,color .3s;user-select:none}
+.redacted:hover{background:#000;color:#00ff41}
+.field-row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid #001a00;font-size:11px}
+.field-row:last-child{border-bottom:none}
+.field-key{color:#005c17;flex-shrink:0;margin-right:1rem}
+.field-val{color:#00ff41;text-align:right}
+.field-val.muted{color:#003810}
+.field-val.warn{color:#ff6600}
+.field-val.danger{color:#ff0000;animation:blink 1.5s step-end infinite}
+.note-block{font-size:11px;color:#003810;margin-top:1rem;line-height:1.8;border-left:2px solid #001a00;padding-left:10px}
+.archive-row{display:grid;grid-template-columns:36px 100px 1fr 90px;gap:8px;padding:7px 0;border-bottom:1px solid #001a00;font-size:11px;align-items:center}
+.archive-row:last-child{border-bottom:none}
+.archive-row.clickable{cursor:pointer}
+.archive-row.clickable:hover .archive-status,.archive-row.clickable:hover .archive-loc{color:#00ff41}
+.archive-num{color:#003810}.archive-date{color:#005c17}.archive-loc{color:#003810}.archive-status{color:#003810;text-align:right}
+.archive-row.inc7 .archive-status{color:#ff6600}.archive-row.inc7 .archive-loc{color:#005c17}
+.personnel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
+.unit-card{border:1px solid #003810;padding:12px;transition:border-color .2s;cursor:default}
+.unit-card:hover{border-color:#005c17}
+.unit-card.u4{border-color:#330000;cursor:pointer}
+.unit-card.u4:hover{border-color:#ff0000}
+.unit-photo-wrap{width:100%;height:55px;border:1px solid #001a00;margin-bottom:8px;overflow:hidden;position:relative;background:#000}
+.unit-photo-wrap canvas{position:absolute;top:0;left:0;width:100%;height:100%}
+.unit-num{font-size:12px;color:#00ff41;margin-bottom:4px}
+.unit-field{font-size:10px;color:#003810;margin:2px 0}
+.comm-line{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid #001a00;font-size:12px;line-height:1.7}
+.comm-line:last-child{border-bottom:none}
+.comm-who{color:#005c17;flex-shrink:0;min-width:70px}
+.comm-txt{color:#00ff41}
+.report-meta{font-size:10px;color:#005c17;letter-spacing:1px;margin-bottom:1rem;padding-bottom:.8rem;border-bottom:1px solid #001a00}
+.report-body{font-size:13px;line-height:1.9;color:#00ff41}
+.report-body p{margin-bottom:.8rem}
+.corrupt{color:#002a00}
+.highlight-red{color:#ff6600}
+.frag-line{font-size:12px;line-height:1.9;margin-bottom:6px;color:#005c17}
+.frag-line .vis{color:#00ff41}
+.frag-num{color:#ff6600}
+.morse-wrap{margin-top:1.5rem;text-align:center}
+.morse{letter-spacing:4px;font-size:13px;color:#003810}
+.morse-label{font-size:9px;color:#002a00;margin-top:4px;letter-spacing:1px}
+.photo-box{border:1px solid #003810;padding:1rem;position:relative;margin-top:1rem}
+.photo-box::before{content:'PHOTO — CORRUPTED';position:absolute;top:-9px;left:12px;background:#000;padding:0 6px;font-size:10px;color:#003810;letter-spacing:2px}
+.hotspot{position:absolute;cursor:pointer;z-index:7;font-family:'Share Tech Mono',monospace;font-size:9px;color:#005c17;letter-spacing:1px;background:rgba(0,0,0,.8);padding:3px 7px;border:1px solid #003810;transition:all .2s}
+.hotspot:hover{border-color:#00ff41;color:#00ff41}
+.map-canvas-wrap{width:100%;height:280px;position:relative;border:1px solid #005c17;overflow:hidden;margin-bottom:1rem;background:#000}
+.map-canvas-label{position:absolute;font-family:'Share Tech Mono',monospace;font-size:10px;color:#00ff41;letter-spacing:1px;z-index:5;background:rgba(0,0,0,.75);padding:2px 6px}
+.map-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:1rem;font-size:11px}
+.info-cell{color:#005c17}.info-cell span{color:#00ff41;display:block;margin-top:2px}
+.pin{position:absolute;z-index:6;transform:translate(-50%,-50%)}
+.pin-dot{width:10px;height:10px;background:#00ff41;border-radius:50%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+.pin-ring{width:24px;height:24px;border:1px solid rgba(0,255,65,.6);border-radius:50%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);animation:ping 2s ease-out infinite}
+.pin-ring2{width:40px;height:40px;border:1px solid rgba(0,255,65,.3);border-radius:50%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);animation:ping 2s ease-out infinite .5s}
+@keyframes ping{0%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-50%) scale(1.8);opacity:0}}
+.text-input{background:#000;border:1px solid #005c17;color:#00ff41;font-family:'Share Tech Mono',monospace;font-size:12px;padding:6px 10px;outline:none;letter-spacing:1px;width:100%}
+.text-input:focus{border-color:#00ff41}
+.text-input.danger{border-color:#330000;color:#ff0000}
+.input-row{display:flex;gap:8px;margin-top:.5rem;flex-wrap:wrap}
+.input-row .text-input{flex:1;min-width:160px}
+.input-msg{font-size:11px;letter-spacing:1px;margin-top:8px;min-height:16px}
+.input-msg.ok{color:#00ff41}.input-msg.err{color:#ff3300}.input-msg.warn{color:#ff6600}
+.loop-box{border:1px solid #003810;padding:1.2rem;margin-bottom:1rem;position:relative}
+.loop-box::before{content:attr(data-label);position:absolute;top:-9px;left:12px;background:#000;padding:0 6px;font-size:10px;color:#003810;letter-spacing:2px}
+.loop-controls{display:flex;justify-content:space-between;align-items:center;margin-top:.5rem;flex-wrap:wrap;gap:8px}
+.loop-ctr{font-size:10px;color:#003810;letter-spacing:2px}
+.null-wrap{text-align:center;padding:5rem 0;min-height:250px}
+.null-line{font-size:13px;color:#005c17;letter-spacing:2px;min-height:22px;margin-bottom:1rem}
+.sigil-wrap{background:#fff;min-height:320px;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:3rem;text-align:center}
+.sigil-quote{font-size:15px;line-height:1.9;color:#111;max-width:480px;font-family:'Share Tech Mono',monospace;opacity:0;transition:opacity 1s}
+.sigil-attr{font-size:11px;color:#888;margin-top:1.5rem;letter-spacing:1px;font-family:'Share Tech Mono',monospace;opacity:0;transition:opacity 1s}
+.remnant-file{font-size:11px;color:#002a00;margin:5px 0;letter-spacing:1px;padding:3px 0}
+.remnant-file.live{color:#005c17;cursor:pointer;border-bottom:1px solid #001a00}
+.remnant-file.live:hover{color:#00ff41}
+.remnant-words{font-size:20px;color:#00ff41;letter-spacing:4px;text-align:center;margin-top:1.5rem;min-height:30px}
+.veil-wrap{text-align:center;padding:3rem 1rem;min-height:300px}
+.veil-line{font-size:13px;letter-spacing:3px;line-height:2.4;color:#00ff41;opacity:0;transform:translateY(6px);transition:opacity .8s,transform .8s}
+.veil-line.show{opacity:1;transform:translateY(0)}
+.veil-line.final{color:#ff6600;font-size:16px}
+.veil-redacted{background:#ff6600;color:#ff6600;border-radius:2px;padding:0 6px;cursor:pointer;transition:background .3s,color .3s;user-select:none;font-size:16px}
+.veil-redacted:hover{background:#000;color:#ff6600}
+.coords-block{text-align:center;margin:1.5rem 0;font-size:12px;color:#005c17;letter-spacing:3px}
+.coords-val{color:#00ff41;font-size:15px;display:block;margin-top:6px;letter-spacing:3px}
+.footer-center{text-align:center}
+.footer-line{font-size:10px;color:#003810;letter-spacing:2px;margin:4px 0}
+.hidden-input-wrap{margin-top:10px;display:none}
+.red-alert-bar{display:none;text-align:center;font-size:11px;letter-spacing:3px;color:#ff0000;border:1px solid #ff0000;padding:6px;margin-bottom:1rem;animation:blink .5s step-end infinite}
+.red-mode .red-alert-bar{display:block}
+.red-mode{color:#ff0000}
+.red-mode .panel{border-color:#ff0000!important}
+.red-mode .panel::before{color:#ff3300}
+.red-mode .sdot{background:#ff0000}
+.red-mode .redacted{background:#ff0000;color:#ff0000}
+.red-mode .redacted:hover{background:#000;color:#ff0000}
+.static-overlay{position:fixed;top:0;left:0;width:100%;height:100%;z-index:40;display:none;pointer-events:none}
+.interrupt-overlay{position:fixed;top:0;left:0;width:100%;height:100%;z-index:45;display:none;align-items:center;justify-content:center;flex-direction:column;background:#000}
+.dead-overlay{position:fixed;top:0;left:0;width:100%;height:100%;z-index:60;display:none;pointer-events:none}
+.intro-screen{position:fixed;top:0;left:0;width:100%;height:100%;background:#000;z-index:20;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.boot-line{font-family:'Share Tech Mono',monospace;font-size:11px;color:#005c17;letter-spacing:2px;margin:2px 0;opacity:0;transform:translateX(-8px);transition:opacity .2s,transform .2s}
+.boot-line.show{opacity:1;transform:translateX(0)}
+.boot-line.ok::after{content:' [OK]';color:#00ff41}
+.boot-line.err::after{content:' [CORRUPTED]';color:#ff3300}
+.boot-logo{font-size:10px;color:#003810;line-height:1.3;text-align:center;margin-bottom:1.5rem;letter-spacing:1px;opacity:0;transition:opacity .5s}
+.boot-logo.show{opacity:1}
+.intro-bar{width:0;height:1px;background:#00ff41;transition:width .8s linear;margin:1rem auto 0;max-width:300px}
+</style>
+</head>
+<body>
+<div class="root" id="root">
+<div class="scanlines"></div><div class="glitch-bar"></div>
+<canvas class="static-overlay" id="static-cv"></canvas>
+<div class="interrupt-overlay" id="interrupt-overlay">
+  <canvas id="int-cv" style="position:absolute;top:0;left:0;width:100%;height:100%"></canvas>
+  <div style="position:relative;z-index:2;text-align:center">
+    <div style="font-family:'Share Tech Mono',monospace;font-size:13px;color:#ff3300;letter-spacing:3px;margin-bottom:8px">CONNECTION INTERRUPTED</div>
+    <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:#550000;letter-spacing:2px">REROUTING...</div>
+  </div>
+</div>
+<div class="dead-overlay" id="dead-overlay"><canvas id="dead-cv" style="width:100%;height:100%"></canvas></div>
+<div class="intro-screen" id="intro">
+  <div class="boot-logo" id="boot-logo">████████╗██╗  ██╗███████╗<br>   ██╔══╝██║  ██║██╔════╝<br>   ██║   ███████║█████╗<br>   ██║   ██╔══██║██╔══╝<br>   ██║   ██║  ██║███████╗<br>   ╚═╝   ╚═╝  ╚═╝╚══════╝<br><span style="font-size:9px;letter-spacing:6px;color:#003810">TEMPORAL HORIZON ENTITY</span></div>
+  <div id="boot-lines" style="width:100%;max-width:360px;padding:0 1rem"></div>
+  <div class="intro-bar" id="intro-bar"></div>
+</div>
+
+<!-- MAIN -->
+<div class="page" id="pg-main">
+  <div class="red-alert-bar">⚠ SECURITY BREACH DETECTED ⚠</div>
+  <div class="page-header" id="main-logo" style="cursor:pointer;user-select:none">
+    <div class="page-title">
+      <div class="gw" data-text="████████╗██╗  ██╗███████╗">████████╗██╗  ██╗███████╗</div><br>
+      <div class="gw" data-text="   ██╔══╝██║  ██║██╔════╝">   ██╔══╝██║  ██║██╔════╝</div><br>
+      <div class="gw" data-text="   ██║   ███████║█████╗  ">   ██║   ███████║█████╗  </div><br>
+      <div class="gw" data-text="   ██║   ██╔══██║██╔══╝  ">   ██║   ██╔══██║██╔══╝  </div><br>
+      <div class="gw" data-text="   ██║   ██║  ██║███████╗">   ██║   ██║  ██║███████╗</div><br>
+      <div class="gw" data-text="   ╚═╝   ╚═╝  ╚═╝╚══════╝">   ╚═╝   ╚═╝  ╚═╝╚══════╝</div>
+    </div>
+    <div class="page-sub">TEMPORAL HORIZON ENTITY</div>
+  </div>
+  <div class="status-bar">
+    <span><span class="sdot"></span><span id="conn-status">SECURE CONNECTION ESTABLISHED</span></span>
+    <span id="enc-click" style="cursor:pointer">ENCRYPTION: AES-256-GCM</span>
+    <span>TRACE: <span style="color:#ff0000" id="trace-s">ACTIVE</span></span>
+  </div>
+  <div class="panel panel-pulse" data-label="[ INCOMING TRANSMISSION ]">
+    <p id="t1" style="font-size:14px;line-height:2;color:#00ff41;margin-bottom:.8rem"></p>
+    <p id="t2" style="font-size:14px;line-height:2;color:#00ff41;margin-bottom:.8rem;display:none"></p>
+    <p id="t3" style="font-size:14px;line-height:2;color:#00ff41;margin-bottom:.8rem;display:none"></p>
+    <p id="t4" style="font-size:14px;line-height:2;color:#ff6600;display:none"></p>
+    <span id="cur" style="display:inline-block;width:9px;height:15px;background:#00ff41;vertical-align:middle;animation:blink 1s step-end infinite;margin-left:2px"></span>
+  </div>
+  <div class="coords-block">COORDINATES ON FILE<span class="coords-val" id="coord-out">??.???????, -??.???????</span></div>
+  <div style="text-align:center;margin-bottom:1.5rem"><button class="btn" id="map-btn" style="display:none" onclick="goTo('map')">[ VIEW LOCATION → ]</button></div>
+  <div class="divider"></div>
+  <div class="footer-center" id="footer-main">
+    <div class="footer-line">RECIPIENT: <span class="redacted" data-text="UNKNOWN">██████████</span></div>
+    <div class="footer-line" style="margin-top:6px">ORIGIN: <span class="redacted" data-text="CLASSIFIED">███████████████</span></div>
+    <div class="footer-line" style="margin-top:6px">CLEARANCE: <span class="redacted" data-text="ABOVE TOP SECRET">█████████████████</span></div>
+    <div class="footer-line" style="margin-top:10px;font-size:9px;color:#002a0d">hover redacted to reveal</div>
+    <div style="color:#000;font-size:9px;margin-top:4px;user-select:text">find the archive</div>
+    <div class="hidden-input-wrap" id="hidden-input-wrap">
+      <input class="text-input" id="hidden-input" placeholder="..." autocomplete="off" spellcheck="false" style="max-width:220px;margin:0 auto;display:block">
+    </div>
+  </div>
+</div>
+
+<!-- MAP -->
+<div class="page" id="pg-map">
+  <div class="red-alert-bar">⚠ SECURITY BREACH DETECTED ⚠</div>
+  <div class="btn-back"><button class="btn" onclick="goTo('main')">[ ← BACK ]</button></div>
+  <div class="page-header">
+    <div class="page-title"><div class="gw" data-text="LOCATION TERMINAL // T.H.E.">LOCATION TERMINAL // T.H.E.</div></div>
+    <div class="page-sub">GEOSPATIAL INTELLIGENCE MODULE</div>
+  </div>
+  <div class="status-bar">
+    <span><span class="sdot"></span>GPS LOCK ACQUIRED</span>
+    <span>SAT LINK: <span style="color:#00ff41">NOMINAL</span></span>
+    <span>SIGNAL: <span style="color:#00ff41">STRONG</span></span>
+  </div>
+  <div class="panel" data-label="[ GEOSPATIAL DATA ]">
+    <div class="map-canvas-wrap" id="map-wrap">
+      <canvas id="map-cv" style="position:absolute;top:0;left:0;width:100%;height:100%"></canvas>
+      <div class="map-canvas-label" style="top:8px;left:8px">41.3840975°N  81.4365569°W</div>
+      <div class="map-canvas-label" style="top:8px;right:8px" id="zoom-label">ZOOM: 1.0x</div>
+      <div class="map-canvas-label" style="bottom:8px;left:8px">NORTHEAST OHIO, US</div>
+      <div class="pin" style="left:50%;top:50%"><div class="pin-ring2"></div><div class="pin-ring"></div><div class="pin-dot"></div></div>
+      <div class="hotspot" style="top:10%;left:6%" id="zone-sector">SECTOR 7 ▸</div>
+      <div class="hotspot" style="bottom:10%;right:6%" id="zone-cart">CARTOGRAPHY ▸</div>
+    </div>
+    <div class="map-info">
+      <div class="info-cell">LATITUDE<span>41.3840975° N</span></div>
+      <div class="info-cell">LONGITUDE<span>81.4365569° W</span></div>
+      <div class="info-cell">REGION<span>NE Ohio, USA</span></div>
+      <div class="info-cell">ELEVATION<span>~280m ASL</span></div>
+      <div class="info-cell">TERRAIN<span>SUBURBAN / MIXED</span></div>
+      <div class="info-cell">DATA SOURCE<span><span class="redacted" data-text="SATELLITE ARRAY 7-G">████████████████</span></span></div>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <div class="footer-center"><div class="footer-line" style="font-size:9px;color:#002a0d">hover redacted to reveal</div></div>
+</div>
+
+<!-- ARCHIVE -->
+<div class="page" id="pg-archive">
+  <div class="btn-back"><button class="btn" onclick="goTo('main')">[ ← BACK ]</button></div>
+  <div class="page-header">
+    <div class="page-title"><div class="gw" data-text="INCIDENT ARCHIVE // T.H.E.">INCIDENT ARCHIVE // T.H.E.</div></div>
+    <div class="page-sub">DIVISION: ARCHIVE // CLEARANCE: LEVEL 3</div>
+  </div>
+  <div class="status-bar">
+    <span><span class="sdot"></span>ARCHIVE ACCESS GRANTED</span>
+    <span>RECORDS: 23 LOGGED</span>
+    <span>ANOMALIES: <span style="color:#ff6600">1</span></span>
+  </div>
+  <div class="panel" data-label="[ INCIDENT LOG ]"><div id="archive-list"></div></div>
+  <div style="font-size:10px;color:#001a00;letter-spacing:1px;text-align:center;margin-top:.5rem">MISSING: INC-23 — SEE REMNANT</div>
+</div>
+
+<!-- PERSONNEL -->
+<div class="page" id="pg-personnel">
+  <div class="btn-back"><button class="btn" onclick="goTo('main')">[ ← BACK ]</button></div>
+  <div class="page-header">
+    <div class="page-title"><div class="gw" data-text="PERSONNEL ROSTER // T.H.E.">PERSONNEL ROSTER // T.H.E.</div></div>
+    <div class="page-sub">DIVISION: ALL // CLEARANCE: LEVEL 4</div>
+  </div>
+  <div class="status-bar">
+    <span><span class="sdot"></span>ROSTER ACCESS GRANTED</span>
+    <span>ACTIVE UNITS: <span class="redacted" data-text="7">█</span></span>
+    <span>UNRESOLVED: <span style="color:#ff0000">1</span></span>
+  </div>
+  <div class="panel" data-label="[ UNIT ROSTER ]"><div class="personnel-grid" id="personnel-grid"></div></div>
+</div>
+
+<!-- COMM -->
+<div class="page" id="pg-comm">
+  <div class="btn-back"><button class="btn" onclick="goTo('main')">[ ← BACK ]</button></div>
+  <div class="page-header">
+    <div class="page-title"><div class="gw" data-text="COMM LOG // RECOVERED">COMM LOG // RECOVERED</div></div>
+    <div class="page-sub">SOURCE: SIGNAL DIVISION // DATE: 1997-09-14</div>
+  </div>
+  <div class="status-bar">
+    <span><span class="sdot red"></span>TRANSMISSION FROZEN</span>
+    <span>CHANNEL: SIGNAL-7</span>
+    <span>INTEGRITY: <span style="color:#ff6600">DEGRADED</span></span>
+  </div>
+  <div class="panel" data-label="[ TRANSMISSION LOG ]">
+    <div id="comm-log"></div>
+    <div id="comm-unknown" style="display:none;margin-top:1rem;padding-top:1rem;border-top:1px solid #001a00"></div>
+  </div>
+</div>
+
+<!-- INC 7 -->
+<div class="page" id="pg-inc7">
+  <div class="btn-back"><button class="btn" onclick="goTo('archive')">[ ← ARCHIVE ]</button></div>
+  <div class="page-header">
+    <div class="page-title"><div class="gw" data-text="INCIDENT REPORT #7">INCIDENT REPORT #7</div></div>
+    <div class="page-sub" style="color:#550000">CLASSIFICATION: VEIL // DO NOT DISTRIBUTE</div>
+  </div>
+  <div class="status-bar">
+    <span><span class="sdot red"></span>RESTRICTED ACCESS</span>
+    <span>FILED BY: UNIT 4</span>
+    <span>DATE: <span style="color:#ff3300">1997-09-14</span></span>
+  </div>
+  <div class="panel panel-red" data-label="[ INC-7 — FIELD REPORT ]">
+    <div class="report-meta">DATE: 1997-09-14 &nbsp;|&nbsp; LOC: 41.3840975, -81.4365569 &nbsp;|&nbsp; OPERATIVE: UNIT 4</div>
+    <div class="report-body">
+      <p>Arrived at coordinates at 0312 local. The structure was <span class="corrupt">[CORRUPTED]</span>. I observed the sequence begin again — this is the <span class="corrupt">[CORRUPTED]</span> occurrence. Duration: 11 minutes 7 seconds.</p>
+      <p>The subject did not <span class="corrupt">[CORRUPTED]</span>. I am beginning to suspect the subject is not the anomaly.</p>
+      <p class="highlight-red">I am.</p>
+      <p>Requesting immediate <span class="corrupt">[CORRUPTED]</span>. Do not send Unit <span class="corrupt">[CORRUPTED]</span>.</p>
+    </div>
+  </div>
+  <div style="text-align:center"><span style="font-size:11px;color:#ff3300;letter-spacing:2px;cursor:pointer;animation:blink 1s step-end infinite" onclick="goTo('null')">SEE ALSO: /NULL ▸</span></div>
+</div>
+
+<!-- UNIT 4 FILE -->
+<div class="page" id="pg-unit4file">
+  <div class="btn-back"><button class="btn" onclick="goTo('personnel')">[ ← PERSONNEL ]</button></div>
+  <div class="page-header">
+    <div class="page-title"><div class="gw" data-text="UNIT 4 // PERSONNEL FILE">UNIT 4 // PERSONNEL FILE</div></div>
+    <div class="page-sub" style="color:#550000">STATUS: UNRESOLVED // VEIL CLEARANCE REQUIRED</div>
+  </div>
+  <div class="status-bar">
+    <span><span class="sdot red"></span>FILE INTEGRITY: CRITICAL</span>
+    <span>CORRUPTION: SEVERE</span>
+    <span>CLASSIFICATION: <span style="color:#ff3300">VEIL</span></span>
+  </div>
+  <div class="panel panel-red" data-label="[ UNIT 4 — FILE CORRUPTED ]">
+    <div class="frag-line">...<span class="vis">operative since</span> <span class="corrupt">[REDACTED]</span>... <span class="vis">loyalty unquestioned until</span>...</div>
+    <div class="frag-line">...<span class="vis">incident at coordinates 41.3840975, -81.4365569... repeated</span> <span class="frag-num">7</span> <span class="vis">times</span>...</div>
+    <div class="frag-line">...<span class="vis">filed under VEIL clearance on</span> <span class="corrupt">[DATE CORRUPTED]</span>...</div>
+    <div class="frag-line">...<span class="vis">current status:</span> <span class="corrupt">[████████]</span>...</div>
+    <div class="photo-box">
+      <canvas id="unit4-photo" style="width:100%;height:70px;display:block"></canvas>
+      <div id="photo-reveal" style="display:none;text-align:center;font-size:22px;letter-spacing:8px;color:#00ff41;padding:.8rem 0">STILL</div>
+    </div>
+    <div class="morse-wrap">
+      <div class="morse">. ... . ...- . -..</div>
+      <div class="morse-label">— morse code fragment recovered from transmission header</div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTOR 7 -->
+<div class="page" id="pg-sector7">
+  <div class="btn-back"><button class="btn" onclick="goTo('map')">[ ← MAP ]</button></div>
+  <div class="page-header">
+    <div class="page-title"><div class="gw" data-text="SECTOR 7-NOVEMBER // FILE">SECTOR 7-NOVEMBER // FILE</div></div>
+    <div class="page-sub">DIVISION: CARTOGRAPHY // WATCH STATUS</div>
+  </div>
+  <div class="status-bar">
+    <span><span class="sdot"></span>SECTOR FILE LOADED</span>
+    <span>WATCH LEVEL: <span style="color:#ff6600">ACTIVE</span></span>
+    <span>MONITORING: <span style="color:#ff3300">SUSPENDED</span></span>
+  </div>
+  <div class="panel" data-label="[ SECTOR DESIGNATION FILE ]">
+    <div class="field-row"><span class="field-key">SECTOR</span><span class="field-val">7-NOVEMBER</span></div>
+    <div class="field-row"><span class="field-key">CLASSIFICATION</span><span class="field-val">WATCH</span></div>
+    <div class="field-row"><span class="field-key">REGION</span><span class="field-val">NORTHEAST OHIO, US</span></div>
+    <div class="field-row"><span class="field-key">INCIDENTS ON RECORD</span><span class="field-val warn">1</span></div>
+    <div class="field-row"><span class="field-key">ASSIGNED OPERATIVE</span><span class="field-val"><span class="redacted" data-text="UNIT 4">████████</span></span></div>
+    <div class="field-row"><span class="field-key">LAST UPDATED</span><span class="field-val danger">1997-09-17</span></div>
+    <div class="field-row"><span class="field-key">MONITORING STATUS</span><span class="field-val danger">SUSPENDED</span></div>
+    <div class="note-block">"Sector flagged for VEIL review. Standard monitoring suspended indefinitely. Reason: <span class="redacted" data-text="OPERATIVE STATUS UNRESOLVED">████████████████████████████</span>"</div>
+  </div>
+  <div style="text-align:right"><span style="font-size:11px;color:#005c17;letter-spacing:2px;cursor:pointer" onclick="goTo('breach')">BREACH LOG →</span></div>
+</div>
+
+<!-- CARTOGRAPHY -->
+<div class="page" id="pg-cartography">
+  <div class="btn-back"><button class="btn" onclick="goTo('map')">[ ← MAP ]</button></div>
+  <div class="page-header">
+    <div class="page-title"><div class="gw" data-text="COORDINATE TERMINAL // T.H.E.">COORDINATE TERMINAL // T.H.E.</div></div>
+    <div class="page-sub">DIVISION: CARTOGRAPHY // QUERY INTERFACE</div>
+  </div>
+  <div class="status-bar">
+    <span><span class="sdot"></span>TERMINAL READY</span>
+    <span>DATABASE: ONLINE</span>
+    <span>QUERIES LOGGED: <span style="color:#ff6600" id="query-count">0</span></span>
+  </div>
+  <div class="panel" data-label="[ COORDINATE LOOKUP ]">
+    <div style="font-size:11px;color:#005c17;margin-bottom:1rem;letter-spacing:1px">ENTER COORDINATES TO QUERY DATABASE:</div>
+    <div class="input-row">
+      <input class="text-input" id="coord-input" placeholder="00.0000000, -00.0000000" autocomplete="off" spellcheck="false">
+      <button class="btn" onclick="checkCoords()">QUERY</button>
+    </div>
+    <div class="input-msg" id="coord-msg"></div>
+    <div class="input-msg warn" id="coord-warn" style="margin-top:4px"></div>
+  </div>
+</div>
+
+<!-- NULL -->
+<div class="page" id="pg-null">
+  <div class="null-wrap">
+    <div class="null-line" id="null-text1"></div>
+    <div class="null-line" id="null-text2" style="display:none"></div>
+    <span style="display:inline-block;width:9px;height:15px;background:#005c17;vertical-align:middle;animation:blink 1s step-end infinite"></span>
+  </div>
+</div>
+
+<!-- BREACH -->
+<div class="page" id="pg-breach">
+  <div class="btn-back"><button class="btn" onclick="goTo('sector7')">[ ← SECTOR 7 ]</button></div>
+  <div class="page-header">
+    <div class="page-title"><div class="gw" data-text="BREACH EVENT #0047">BREACH EVENT #0047</div></div>
+    <div class="page-sub" style="color:#550000">CLASSIFICATION: VEIL // RESTRICTED</div>
+  </div>
+  <div class="status-bar">
+    <span><span class="sdot red"></span>BREACH CONFIRMED</span>
+    <span>RESOLUTION: <span style="color:#ff6600">PENDING</span></span>
+    <span>DATE: <span style="color:#ff3300">1997-09-17</span></span>
+  </div>
+  <div class="panel panel-red" data-label="[ BREACH LOG ]">
+    <div class="field-row"><span class="field-key">EVENT ID</span><span class="field-val">#0047</span></div>
+    <div class="field-row"><span class="field-key">DATE</span><span class="field-val danger">1997-09-17</span></div>
+    <div class="field-row"><span class="field-key">TYPE</span><span class="field-val">UNAUTHORIZED TEMPORAL OBSERVATION</span></div>
+    <div class="field-row"><span class="field-key">SOURCE</span><span class="field-val">INTERNAL — UNIT 4</span></div>
+    <div class="field-row"><span class="field-key">RESOLUTION</span><span class="field-val warn">PENDING</span></div>
+    <div class="note-block">"Unit 4 has exceeded authorized observation window. Containment initiated. Outcome: <span class="redacted" data-text="SEE VEIL CLEARANCE">████████████████</span>."</div>
+  </div>
+  <div class="panel panel-red" data-label="[ VEIL CLEARANCE ]">
+    <div style="font-size:11px;color:#550000;margin-bottom:.8rem;letter-spacing:1px">ENTER ACCESS KEY:</div>
+    <div class="input-row">
+      <input class="text-input danger" id="veil-input" placeholder="••••••" autocomplete="off" spellcheck="false" style="text-transform:uppercase;letter-spacing:4px">
+      <button class="btn btn-danger" onclick="checkVeil()">SUBMIT</button>
+    </div>
+    <div class="input-msg" id="veil-msg"></div>
+  </div>
+</div>
+
+<!-- DEEP MAP -->
+<div class="page" id="pg-deepmap">
+  <div class="btn-back"><button class="btn" onclick="goTo('cartography')">[ ← CARTOGRAPHY ]</button></div>
+  <div class="page-header">
+    <div class="page-title"><div class="gw" data-text="DEEP SCAN // SECTOR 7-N">DEEP SCAN // SECTOR 7-N</div></div>
+    <div class="page-sub">RESOLUTION: MAXIMUM // CLASSIFIED</div>
+  </div>
+  <div class="status-bar">
+    <span><span class="sdot"></span>ENHANCED VIEW ACTIVE</span>
+    <span>RESOLUTION: MAX</span>
+    <span>OVERLAY: <span style="color:#ff6600">CLASSIFIED</span></span>
+  </div>
+  <div class="panel" data-label="[ ENHANCED GEOSPATIAL VIEW ]">
+    <div class="map-canvas-wrap" id="deepmap-wrap">
+      <canvas id="deep-cv" style="position:absolute;top:0;left:0;width:100%;height:100%"></canvas>
+      <div class="hotspot" style="top:22%;left:18%" onclick="goTo('unit4last')">LAST KNOWN POSITION ▸</div>
+      <div class="hotspot" style="top:52%;left:52%" onclick="goTo('loop')">ANOMALY EPICENTER ▸</div>
+      <div class="hotspot" style="top:28%;right:12%" onclick="showStructureA()">STRUCTURE A ▸</div>
+    </div>
+  </div>
+</div>
+
+<!-- SIGIL -->
+<div class="page" id="pg-sigil">
+  <div class="sigil-wrap">
+    <div class="sigil-quote" id="sigil-quote">"The horizon is not a place. It is a moment that keeps arriving."</div>
+    <div class="sigil-attr" id="sigil-attr">— Unit 4, personal correspondence, undated</div>
+  </div>
+</div>
+
+<!-- REMNANT -->
+<div class="page" id="pg-remnant">
+  <div class="btn-back"><button class="btn" onclick="goTo('main')">[ ← BACK ]</button></div>
+  <div class="page-header">
+    <div class="page-title"><div class="gw" data-text="REMNANT // RECOVERED DATA">REMNANT // RECOVERED DATA</div></div>
+    <div class="page-sub">SOURCE: UNKNOWN // INTEGRITY: CRITICAL</div>
+  </div>
+  <div class="status-bar">
+    <span><span class="sdot red"></span>FILE SYSTEM DEGRADED</span>
+    <span>READABLE FILES: <span style="color:#ff6600">1</span></span>
+    <span>STATUS: <span style="color:#ff3300">UNSTABLE</span></span>
+  </div>
+  <div class="panel panel-dim" data-label="[ DELETED FILE FRAGMENTS ]">
+    <div class="remnant-file">████████████████.log</div>
+    <div class="remnant-file">███████-backup.dat</div>
+    <div class="remnant-file">████-████-███████.enc</div>
+    <div class="remnant-file">███████████████████████.log</div>
+    <div class="remnant-file live" onclick="showRemnantReveal()">INC-23-FINAL.log</div>
+    <div class="remnant-file">████████████████████.sig</div>
+    <div class="remnant-words" id="remnant-reveal"></div>
+  </div>
+</div>
+
+<!-- UNIT 4 LAST -->
+<div class="page" id="pg-unit4last">
+  <div class="btn-back"><button class="btn" onclick="goTo('deepmap')">[ ← DEEP MAP ]</button></div>
+  <div class="page-header">
+    <div class="page-title"><div class="gw" data-text="UNIT 4 // FINAL LOG ENTRY">UNIT 4 // FINAL LOG ENTRY</div></div>
+    <div class="page-sub" style="color:#550000">DATE: 1997-09-17 // FILED: NEVER</div>
+  </div>
+  <div class="status-bar">
+    <span><span class="sdot red"></span>UNAUTHORIZED FILE</span>
+    <span>SOURCE: UNIT 4</span>
+    <span>ENTRY: <span style="color:#ff6600">LOG #7 — FINAL</span></span>
+  </div>
+  <div class="panel panel-pulse" data-label="[ LOG #7 — FINAL ]">
+    <div class="report-meta">1997-09-17 // 0447 LOCAL // UNIT 4</div>
+    <div class="report-body">
+      <p>"This is my seventh entry on this event. I don't think they'll let me file an eighth."</p>
+      <p>"The loop isn't a malfunction. It's a message. Someone put it there."</p>
+      <p>"I don't know who reads these after I'm gone — but if you found this, you already know more than you're supposed to."</p>
+      <p class="highlight-red">"Don't look for me."</p>
+      <p class="highlight-red">"Look for what I found."</p>
+      <p style="color:#005c17;margin-top:1rem">— Unit 4</p>
+    </div>
+  </div>
+  <div class="panel panel-dim" data-label="[ SECONDARY COORDINATES ]">
+    <div style="text-align:center">
+      <div style="font-size:14px;color:#00ff41;letter-spacing:3px;margin-bottom:.5rem">40.6892°N, 74.0445°W</div>
+      <div style="font-size:10px;color:#003810;letter-spacing:1px">[ significance unknown ]</div>
+    </div>
+  </div>
+</div>
+
+<!-- LOOP -->
+<div class="page" id="pg-loop">
+  <div class="btn-back"><button class="btn" onclick="goTo('deepmap')">[ ← DEEP MAP ]</button></div>
+  <div class="page-header">
+    <div class="page-title"><div class="gw" data-text="ANOMALY PLAYBACK // LOOP">ANOMALY PLAYBACK // LOOP</div></div>
+    <div class="page-sub" style="color:#550000">11-MINUTE WINDOW // 7 ITERATIONS RECORDED</div>
+  </div>
+  <div class="status-bar">
+    <span><span class="sdot"></span>PLAYBACK ACTIVE</span>
+    <span id="loop-counter">ITERATION: 1 / 7</span>
+    <span>ANOMALY: <span style="color:#ff6600">CONFIRMED</span></span>
+  </div>
+  <div id="loop-container"></div>
+  <div class="loop-controls">
+    <div class="loop-ctr" id="loop-ctr-sub">ITERATION 1 OF 7 — REVIEW CAREFULLY</div>
+    <button class="btn" id="loop-btn" onclick="advanceLoop()">[ NEXT ITERATION → ]</button>
+  </div>
+</div>
+
+<!-- VEIL -->
+<div class="page" id="pg-veil">
+  <div class="page-header" style="margin-bottom:2rem">
+    <div class="page-title"><div class="gw" data-text="VEIL // CLEARANCE GRANTED">VEIL // CLEARANCE GRANTED</div></div>
+    <div class="page-sub" style="color:#005c17">ACCESS LEVEL: ABSOLUTE</div>
+  </div>
+  <div class="veil-wrap">
+    <div class="veil-line" id="vl1">VEIL CLEARANCE GRANTED.</div>
+    <div class="veil-line" id="vl2">You have reached the end of what we left for you to find.</div>
+    <div class="veil-line" id="vl3">Unit 4 is not missing.</div>
+    <div class="veil-line" id="vl4">Unit 4 is watching.</div>
+    <div class="veil-line" id="vl5">You never noticed.</div>
+    <div class="veil-line" id="vl6">You still don't.</div>
+    <div class="veil-line final" id="vl7">...hello, <span class="veil-redacted" data-text="[IDENTITY REDACTED]">████████████████</span></div>
+  </div>
+</div>
+
+</div>
+<script>
+const PAGES=['main','map','archive','personnel','comm','inc7','unit4file','sector7','cartography','null','breach','deepmap','sigil','remnant','unit4last','loop','veil'];
+let currentPage='',logoClicks=0,encClicks=0,coordWrong=0,loopIndex=0;
+function goTo(pg,noInterrupt){
+  const needsInterrupt=!noInterrupt&&(currentPage==='map'||pg==='map'||currentPage==='cartography'&&pg==='deepmap');
+  function sw(){PAGES.forEach(p=>document.getElementById('pg-'+p).classList.remove('active'));document.getElementById('pg-'+pg).classList.add('active');currentPage=pg;window.scrollTo(0,0);onEnter(pg);}
+  needsInterrupt?showInterrupt(sw):sw();
+}
+function onEnter(pg){
+  if(pg==='map')initMap();if(pg==='archive')buildArchive();if(pg==='personnel')buildPersonnel();
+  if(pg==='comm')startComm();if(pg==='unit4file')startUnit4Photo();if(pg==='null')startNull();
+  if(pg==='sigil')startSigil();if(pg==='deepmap')initDeepMap();
+  if(pg==='loop'){loopIndex=0;renderLoop();}if(pg==='veil')startVeil();
+}
+const bootLines=[{t:'INITIALIZING T.H.E. SECURE TERMINAL v4.1.0',cls:''},{t:'LOADING ENCRYPTION MODULES',cls:'ok'},{t:'VERIFYING IDENTITY CERTIFICATES',cls:'ok'},{t:'ROUTING THROUGH PROXY CHAIN [17 NODES]',cls:'ok'},{t:'SECTOR 7 MEMORY BLOCK',cls:'err'},{t:'BYPASSING FIREWALL RESTRICTIONS',cls:'ok'},{t:'ESTABLISHING SECURE UPLINK',cls:'ok'},{t:'DECRYPTING INCOMING MESSAGE',cls:'ok'},{t:'CHANNEL OPEN',cls:'ok'}];
+let bi=0;
+function bootNext(){
+  if(bi===0)document.getElementById('boot-logo').classList.add('show');
+  if(bi>=bootLines.length){document.getElementById('intro-bar').style.width='300px';setTimeout(()=>{const el=document.getElementById('intro');el.style.transition='opacity .6s';el.style.opacity='0';setTimeout(()=>{el.style.display='none';goTo('main',true);startType();startTimers();},600);},900);return;}
+  const l=bootLines[bi],el=document.createElement('div');el.className='boot-line '+(l.cls||'');el.textContent=l.t;document.getElementById('boot-lines').appendChild(el);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('show')));bi++;setTimeout(bootNext,270+Math.random()*170);
+}
+setTimeout(bootNext,400);
+const msgs=[{id:'t1',text:'To whom it may concern, you are the only person in possession of this message.'},{id:'t2',text:'If you are reading this, it may already be too late.'},{id:'t3',text:"Hopefully, this message was delivered discreetly — you didn't even notice me."},{id:'t4',text:'You will never notice me.'}];
+const gch='█▓▒░╬╫╪┼╋▲▼◄►▐▌';let li=0,ci=0;
+function startType(){setTimeout(typeN,600);}
+function typeN(){if(li>=msgs.length){document.getElementById('cur').style.display='none';revealCoords();return;}const m=msgs[li],el=document.getElementById(m.id);el.style.display='block';if(ci<m.text.length){el.textContent=m.text.slice(0,ci)+(Math.random()<.07?gch[Math.floor(Math.random()*gch.length)]:m.text[ci]);ci++;setTimeout(typeN,Math.random()<.04?130+Math.random()*150:20+Math.random()*24);}else{el.textContent=m.text;li++;ci=0;setTimeout(typeN,450+Math.random()*250);}}
+function revealCoords(){const full='41.3840975, -81.4365569',pool='0123456789.,-';let i=0;const el=document.getElementById('coord-out');function s(){if(i<=full.length){el.textContent=full.slice(0,i)+Array.from({length:Math.min(4,full.length-i)},()=>pool[Math.floor(Math.random()*pool.length)]).join('');i++;setTimeout(s,38+Math.random()*18);}else{el.textContent=full;document.getElementById('map-btn').style.display='inline-block';}}setTimeout(s,300);}
+document.getElementById('main-logo').addEventListener('click',()=>{logoClicks++;if(logoClicks>=3){logoClicks=0;goTo('sigil');}});
+document.getElementById('enc-click').addEventListener('click',()=>{encClicks++;if(encClicks>=5){encClicks=0;goTo('personnel');}});
+document.getElementById('zone-sector').addEventListener('click',()=>goTo('sector7'));
+document.getElementById('zone-cart').addEventListener('click',()=>goTo('cartography'));
+let fhTimer=null;
+document.getElementById('footer-main').addEventListener('mouseenter',()=>{if(!fhTimer)fhTimer=setTimeout(()=>{document.getElementById('hidden-input-wrap').style.display='block';},3000);});
+document.getElementById('footer-main').addEventListener('mouseleave',()=>{clearTimeout(fhTimer);fhTimer=null;});
+document.getElementById('hidden-input').addEventListener('keydown',e=>{if(e.key==='Enter'){const v=e.target.value.trim().toLowerCase();e.target.value='';if(v==='archive')goTo('archive');else if(v==='null')goTo('null');else if(v==='remnant')goTo('remnant');}});
+const tr=document.getElementById('trace-s');
+setInterval(()=>{if(Math.random()<.2){tr.textContent='█CT█VE';setTimeout(()=>{tr.textContent='ACTIVE';},100);}},2000);
+function startTimers(){setInterval(()=>{if(Math.random()<.25)doPageGlitch();},3000);scheduleRedAlert();scheduleDeadSignal();}
+function doPageGlitch(){const cv=document.getElementById('static-cv');cv.style.display='block';cv.width=window.innerWidth;cv.height=window.innerHeight;const ctx=cv.getContext('2d');let f=0;const root=document.getElementById('root');function draw(){const img=ctx.createImageData(cv.width,cv.height);for(let i=0;i<img.data.length;i+=4){const v=Math.random()<.5?0:Math.floor(Math.random()*80);img.data[i]=0;img.data[i+1]=v;img.data[i+2]=0;img.data[i+3]=255;}ctx.putImageData(img,0,0);root.style.transform=`translate(${(Math.random()-.5)*12}px,${(Math.random()-.5)*8}px) skewX(${(Math.random()-.5)*2}deg)`;f++;if(f<8)requestAnimationFrame(draw);else{cv.style.display='none';root.style.transform='';}}draw();}
+let redActive=false;
+function scheduleRedAlert(){setTimeout(()=>{if(redActive)return;redActive=true;document.getElementById('root').classList.add('red-mode');const cs=document.getElementById('conn-status');if(cs)cs.textContent='INTRUSION DETECTED';setTimeout(()=>{document.getElementById('root').classList.remove('red-mode');if(cs)cs.textContent='SECURE CONNECTION ESTABLISHED';redActive=false;scheduleRedAlert();},3000);},25000+Math.random()*35000);}
+function showInterrupt(cb){const ov=document.getElementById('interrupt-overlay');const cv=document.getElementById('int-cv');ov.style.display='flex';cv.width=window.innerWidth;cv.height=window.innerHeight;const ctx=cv.getContext('2d');let f=0;function draw(){const img=ctx.createImageData(cv.width,cv.height);for(let i=0;i<img.data.length;i+=4){const v=Math.random()<.4?Math.floor(Math.random()*60):0;img.data[i]=v;img.data[i+1]=0;img.data[i+2]=0;img.data[i+3]=255;}ctx.putImageData(img,0,0);f++;if(f<18)requestAnimationFrame(draw);else{ov.style.display='none';cb();}}draw();}
+function scheduleDeadSignal(){setTimeout(()=>{const dov=document.getElementById('dead-overlay');const dcv=document.getElementById('dead-cv');dov.style.display='block';dcv.width=window.innerWidth;dcv.height=window.innerHeight;const ctx=dcv.getContext('2d');const W=dcv.width,H=dcv.height;let phase=0,sf=0,hf=0;function draw(){if(phase===0){const img=ctx.createImageData(W,H);for(let i=0;i<img.data.length;i+=4){const v=Math.random()<.5?Math.floor(Math.random()*100):0;img.data[i]=0;img.data[i+1]=v;img.data[i+2]=0;img.data[i+3]=255;}ctx.putImageData(img,0,0);sf++;if(sf>25)phase=1;requestAnimationFrame(draw);}else if(phase===1){ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);if(hf===0){ctx.fillStyle='#001a00';ctx.font='12px Share Tech Mono,monospace';ctx.textAlign='center';ctx.fillText('SIGNAL LOST',W/2,H/2-10);ctx.fillText('CONNECTION TERMINATED',W/2,H/2+10);}hf++;if(hf>150)dov.style.display='none';else requestAnimationFrame(draw);}}draw();},60000);}
+function buildArchive(){const list=document.getElementById('archive-list');if(list.children.length>0)return;const locs=['OSLO, NO','CAIRO, EG','LIMA, PE','KARACHI, PK','MANILA, PH','DETROIT, US','NE OHIO, US','TBILISI, GE','REYKJAVIK, IS','KINSHASA, CD','BELFAST, UK','VLADIVOSTOK, RU','SAO PAULO, BR','ACCRA, GH','TAIPEI, TW','BAKU, AZ','MARSEILLE, FR','DURBAN, ZA','ULAANBAATAR, MN','BOGOTA, CO','TALLINN, EE','PERTH, AU','[CORRUPTED]'];const dates=['1974-03-11','1976-08-22','1979-01-04','1981-11-30','1983-06-15','1985-02-27','1997-09-14','1999-04-03','2001-07-18','2003-12-09','2004-05-22','2006-09-01','2008-03-14','2009-10-30','2011-06-07','2013-01-19','2014-08-25','2016-03-11','2017-11-04','2019-02-28','2020-07-16','2022-04-09','[DATE CORRUPTED]'];for(let i=0;i<23;i++){const row=document.createElement('div');row.className='archive-row'+(i===6?' inc7 clickable':'');row.innerHTML=`<span class="archive-num">#${String(i+1).padStart(2,'0')}</span><span class="archive-date">${dates[i]}</span><span class="archive-loc">${locs[i]}</span><span class="archive-status">${i===6?'LOOP':'[CLASSIFIED]'}</span>`;if(i===6)row.addEventListener('click',()=>goTo('inc7'));list.appendChild(row);}}
+function buildPersonnel(){const grid=document.getElementById('personnel-grid');if(grid.children.length>0)return;const divs=['ARCHIVE','SIGNAL','BREACH','FIELD','NULL','REMNANT','CARTOGRAPHY'];for(let u=1;u<=7;u++){const isU4=u===4;const card=document.createElement('div');card.className='unit-card'+(isU4?' u4':'');card.innerHTML=`<div class="unit-photo-wrap"><canvas id="sp-${u}" width="120" height="55"></canvas></div><div class="unit-num">UNIT ${u}</div><div class="unit-field">NAME: <span class="redacted" data-text="CLASSIFIED">████████████</span></div><div class="unit-field">DIV: <span class="redacted" data-text="${divs[u-1]}">${'█'.repeat(Math.max(6,divs[u-1].length))}</span></div><div class="unit-field">STATUS: <span class="${isU4?'field-val danger':'field-val muted'}">${isU4?'UNRESOLVED':'[CLASSIFIED]'}</span></div>`;if(isU4)card.addEventListener('click',()=>goTo('unit4file'));grid.appendChild(card);setTimeout(()=>drawStatic('sp-'+u,isU4),50);}}
+function drawStatic(id,animated){const cv=document.getElementById(id);if(!cv)return;const ctx=cv.getContext('2d');function frame(){const img=ctx.createImageData(cv.width,cv.height);for(let i=0;i<img.data.length;i+=4){const v=Math.random()<.5?0:Math.floor(Math.random()*60);img.data[i]=0;img.data[i+1]=v;img.data[i+2]=0;img.data[i+3]=255;}ctx.putImageData(img,0,0);if(animated)requestAnimationFrame(frame);}frame();}
+function startUnit4Photo(){const cv=document.getElementById('unit4-photo');if(!cv)return;cv.width=cv.offsetWidth||300;cv.height=70;const ctx=cv.getContext('2d');let cleared=0;function frame(){const img=ctx.createImageData(cv.width,cv.height);const r=Math.min(cleared/280,1);for(let i=0;i<img.data.length;i+=4){if(Math.random()<r){img.data[i]=0;img.data[i+1]=0;img.data[i+2]=0;img.data[i+3]=0;}else{const v=Math.random()<.5?0:Math.floor(Math.random()*60);img.data[i]=0;img.data[i+1]=v;img.data[i+2]=0;img.data[i+3]=255;}}ctx.putImageData(img,0,0);cleared++;if(cleared<280)requestAnimationFrame(frame);else{cv.style.display='none';document.getElementById('photo-reveal').style.display='block';}}frame();}
+function startComm(){const log=document.getElementById('comm-log');if(log.children.length>0)return;const lines=[{who:'UNIT 22',text:'confirm package delivered'},{who:'UNIT 11',text:'confirmed. subject unaware.'},{who:'UNIT 22',text:'and the other matter?'},{who:'UNIT 11',text:'still processing. the loop count is at 6.'},{who:'UNIT 22',text:'protocol says we terminate at 7.'},{who:'UNIT 11',text:'understood.'},{who:'UNIT 22',text:'and unit 4?'},{who:'SYSTEM',text:'[CONNECTION LOST]',sys:true}];let i=0;function add(){if(i>=lines.length){setTimeout(()=>{const el=document.getElementById('comm-unknown');el.style.display='block';el.innerHTML='<div class="comm-line" style="border:none"><span class="comm-who" style="color:#ff6600">UNKNOWN:</span><span class="comm-txt" style="color:#ff6600" id="cu-txt"></span></div>';typeInto('cu-txt','i can still read these.',32);},20000);return;}const l=lines[i];const row=document.createElement('div');row.className='comm-line';row.innerHTML=`<span class="comm-who" style="${l.sys?'color:#003810':''}">${l.who}:</span><span class="${l.sys?'':'comm-txt'}" style="${l.sys?'color:#003810':''}">${l.text}</span>`;log.appendChild(row);i++;setTimeout(add,600+Math.random()*400);}add();}
+function typeInto(id,text,speed){const el=document.getElementById(id);let i=0;function t(){if(i<=text.length){el.textContent=text.slice(0,i);i++;setTimeout(t,speed||30);}}t();}
+function startNull(){document.getElementById('null-text1').textContent='';const t2=document.getElementById('null-text2');t2.style.display='none';t2.textContent='';setTimeout(()=>{typeInto('null-text1','you were not supposed to find this.',40);setTimeout(()=>{t2.style.display='block';typeInto('null-text2','neither was she.',40);setTimeout(()=>{doPageGlitch();setTimeout(()=>goTo('main',true),600);},8000);},4000);},45000);}
+function checkCoords(){const v=document.getElementById('coord-input').value.trim();const msg=document.getElementById('coord-msg');const warn=document.getElementById('coord-warn');const qc=document.getElementById('query-count');coordWrong++;qc.textContent=coordWrong;if(v==='41.3840975, -81.4365569'||v==='41.3840975,-81.4365569'){msg.className='input-msg ok';msg.textContent='MATCH FOUND. LOADING ENHANCED VIEW...';setTimeout(()=>goTo('deepmap'),1200);}else{msg.className='input-msg err';msg.textContent='NO DATA FOUND. COORDINATES NOT ON FILE.';if(coordWrong>=3){warn.className='input-msg warn';warn.textContent='UNAUTHORIZED QUERY LOGGED.';}}}
+function checkVeil(){const v=document.getElementById('veil-input').value.trim().toUpperCase();const msg=document.getElementById('veil-msg');if(v==='SEVEN'){msg.className='input-msg ok';msg.textContent='ACCESS GRANTED. LOADING...';setTimeout(()=>goTo('veil'),1200);}else{msg.className='input-msg err';msg.textContent='ACCESS DENIED. QUERY LOGGED. YOU ARE BEING WATCHED.';}}
+function startSigil(){setTimeout(()=>{document.getElementById('sigil-quote').style.opacity='1';setTimeout(()=>{document.getElementById('sigil-attr').style.opacity='1';setTimeout(()=>{doPageGlitch();setTimeout(()=>goTo('main',true),600);},25000);},1500);},500);}
+function showRemnantReveal(){const el=document.getElementById('remnant-reveal');const words=['she...','found...','the...','loop...','before...','we...','did.'];let i=0;function next(){if(i<words.length){el.textContent+=(i>0?' ':'')+words[i];i++;setTimeout(next,900);}else setTimeout(()=>{el.innerHTML='<div style="font-size:11px;color:#ff3300;letter-spacing:2px;margin-top:1rem">incident 23 has been reclassified. this page does not exist.</div>';setTimeout(()=>{doPageGlitch();setTimeout(()=>goTo('main',true),500);},4000);},1500);}next();}
+function showStructureA(){const msg=document.createElement('div');msg.style.cssText='position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#000;border:1px solid #003810;padding:1.5rem 2rem;font-family:Share Tech Mono,monospace;font-size:11px;color:#003810;letter-spacing:2px;z-index:99;text-align:center';msg.textContent='[ STRUCTURE A — IMAGE CORRUPTED ]';document.body.appendChild(msg);setTimeout(()=>msg.remove(),2000);}
+const loopData=[[{who:'UNIT 11',text:'0312 local. arrived at coordinates.'},{who:'UNIT 4',text:'confirmed. beginning observation window.'},{who:'UNIT 11',text:'duration 11 minutes. nothing anomalous.'}],[{who:'UNIT 11',text:'0312 local. arrived at coordinates.'},{who:'UNIT 4',text:'confirmed. this is the second time.'},{who:'UNIT 11',text:'second time what? clarify.'},{who:'UNIT 4',text:'...never mind.'}],[{who:'UNIT 11',text:'0312 local. arrived at coordinates.'},{who:'UNIT 4',text:'third occurrence. same sequence exactly.'},{who:'UNIT 11',text:'unit 4, you are not making sense.'},{who:'UNIT 4',text:'you said that last time too.'}],[{who:'UNIT 11',text:'0312 local. arrived at coordinates.'},{who:'UNIT 4',text:'fourth. the duration is always 11 minutes 7 seconds.'},{who:'UNIT 11',text:'log that and proceed.'},{who:'UNIT 4',text:'i have logged it. three times before this.'}],[{who:'UNIT 11',text:'0312 local. arrived at coordinates.'},{who:'UNIT 4',text:'fifth loop. i know what you are going to say.'},{who:'UNIT 11',text:'unit 4, confirm you are well.'},{who:'UNIT 4',text:'i am not the anomaly. i was wrong about that.'}],[{who:'UNIT 11',text:'0312 local. arrived at coordinates.'},{who:'UNIT 4',text:'sixth. they said terminate at seven.'},{who:'UNIT 11',text:'that order has not been issued.'},{who:'UNIT 4',text:'not yet.'}],[{who:'UNIT 11',text:'0312 local. arrived at coordinates.'},{who:'UNIT 4',text:'seventh.'},{who:'UNIT 11',text:'unit 4, come in. unit 4.'},{who:'UNIT 4',text:'I see you.',special:true}]];
+function renderLoop(){const c=document.getElementById('loop-container');c.innerHTML='';const data=loopData[loopIndex];const box=document.createElement('div');box.className='loop-box';box.setAttribute('data-label','ITERATION '+(loopIndex+1)+' OF 7');data.forEach(l=>{const row=document.createElement('div');row.className='comm-line';row.innerHTML=`<span class="comm-who" style="${l.special?'color:#ff0000':l.who==='UNIT 4'?'color:#ff6600':''}">${l.who}:</span><span class="comm-txt" style="${l.special?'color:#ff0000':l.who==='UNIT 4'?'color:#ff6600':''}">${l.text}</span>`;box.appendChild(row);});c.appendChild(box);document.getElementById('loop-counter').textContent='ITERATION: '+(loopIndex+1)+' / 7';document.getElementById('loop-ctr-sub').textContent='ITERATION '+(loopIndex+1)+' OF 7 — REVIEW CAREFULLY';const btn=document.getElementById('loop-btn');if(loopIndex>=6){btn.textContent='[ ACCESS VEIL → ]';btn.onclick=()=>goTo('veil');}else{btn.textContent='[ NEXT ITERATION → ]';btn.onclick=advanceLoop;}}
+function advanceLoop(){if(loopIndex<6){loopIndex++;renderLoop();}}
+function startVeil(){['vl1','vl2','vl3','vl4','vl5','vl6','vl7'].forEach((id,i)=>setTimeout(()=>document.getElementById(id).classList.add('show'),i*1200));}
+function initMap(){const cv=document.getElementById('map-cv');const wrap=document.getElementById('map-wrap');if(!wrap)return;cv.width=wrap.offsetWidth;cv.height=wrap.offsetHeight;const ctx=cv.getContext('2d');const W=cv.width,H=cv.height;const roads=[{x1:.1,y1:.5,x2:.9,y2:.5},{x1:.5,y1:.05,x2:.5,y2:.95},{x1:.15,y1:.2,x2:.85,y2:.8},{x1:.15,y1:.8,x2:.85,y2:.2},{x1:.3,y1:.05,x2:.3,y2:.95},{x1:.7,y1:.05,x2:.7,y2:.95},{x1:.05,y1:.3,x2:.95,y2:.3},{x1:.05,y1:.7,x2:.95,y2:.7}];const blocks=[{x:.12,y:.12,w:.15,h:.14},{x:.38,y:.08,w:.2,h:.18},{x:.62,y:.12,w:.22,h:.14},{x:.08,y:.35,w:.18,h:.28},{x:.32,y:.32,w:.14,h:.14},{x:.54,y:.34,w:.12,h:.12},{x:.72,y:.35,w:.2,h:.12},{x:.08,y:.72,w:.18,h:.2},{x:.32,y:.56,w:.12,h:.36},{x:.54,y:.56,w:.16,h:.16},{x:.72,y:.55,w:.2,h:.16},{x:.54,y:.76,w:.18,h:.16},{x:.72,y:.75,w:.2,h:.18}];let scanY=0,zoom=1,panX=0,panY=0,gf=0;function draw(){ctx.save();ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.translate(W/2+panX,H/2+panY);ctx.scale(zoom,zoom);ctx.translate(-W/2,-H/2);ctx.strokeStyle='rgba(0,50,15,.7)';ctx.lineWidth=.5;for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}ctx.strokeStyle='rgba(0,120,40,.8)';ctx.lineWidth=1.5;roads.forEach(r=>{ctx.beginPath();ctx.moveTo(r.x1*W,r.y1*H);ctx.lineTo(r.x2*W,r.y2*H);ctx.stroke();});blocks.forEach(b=>{ctx.fillStyle='rgba(0,60,20,.5)';ctx.fillRect(b.x*W,b.y*H,b.w*W,b.h*H);ctx.strokeStyle='rgba(0,100,30,.6)';ctx.lineWidth=.5;ctx.strokeRect(b.x*W,b.y*H,b.w*W,b.h*H);});ctx.restore();ctx.fillStyle='rgba(0,255,65,.05)';ctx.fillRect(0,scanY,W,8);scanY=(scanY+1.5)%H;if(gf>0){ctx.fillStyle='rgba(255,0,60,.04)';ctx.fillRect(0,Math.random()*H*.5,W,4);gf--;}if(Math.random()<.015)gf=3;panX+=Math.sin(Date.now()*.0003)*.08;panY+=Math.cos(Date.now()*.0002)*.06;document.getElementById('zoom-label').textContent='ZOOM: '+zoom.toFixed(1)+'x';requestAnimationFrame(draw);}draw();wrap.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.min(4,Math.max(.5,zoom-e.deltaY*.002));});}
+function initDeepMap(){const cv=document.getElementById('deep-cv');const wrap=document.getElementById('deepmap-wrap');if(!wrap||!cv)return;cv.width=wrap.offsetWidth;cv.height=wrap.offsetHeight;const ctx=cv.getContext('2d');const W=cv.width,H=cv.height;const cx=W/2,cy=H/2;let scanY=0;function draw(){ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.strokeStyle='rgba(0,80,20,.6)';ctx.lineWidth=.5;for(let x=0;x<W;x+=20){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}for(let y=0;y<H;y+=20){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}ctx.strokeStyle='rgba(0,150,50,.4)';ctx.lineWidth=1;for(let r=15;r<110;r+=14){ctx.beginPath();for(let a=0;a<=Math.PI*2;a+=.05){const n=Math.sin(a*4+r)*5+Math.cos(a*7-r*.1)*3;const px=cx+(r+n)*Math.cos(a),py=cy+(r+n*.7)*Math.sin(a);a<.06?ctx.moveTo(px,py):ctx.lineTo(px,py);}ctx.closePath();ctx.stroke();}ctx.fillStyle='rgba(0,255,65,.06)';ctx.fillRect(0,scanY,W,6);scanY=(scanY+1)%H;requestAnimationFrame(draw);}draw();}
+</script>
+</body>
+</html>
+Done
